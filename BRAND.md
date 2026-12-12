@@ -1,21 +1,65 @@
 # Reflected light
 
+## Palette refinement · 12 Dec 2026
+
 The curves of a basin, a pendant and a round mirror appear again in the loop of the SQ monogram, the tail of Forum’s Q and the oval photographs at the start of each story. Straight-edged photographs keep the entire fitting visible in the buying guides. The narrow mobile drawer groups the three ranges beneath Services. A second group leads to practical guides, followed by shop information.
 
-Forum carries the inscription, titles and wordmark. Albert Sans at weight 475 carries the reading text and controls. Both are local Latin subsets. Plum and pink glass alternate with porcelain. Mulberry marks links and the blush field brings each visitor to the phone and map. The only moving parts are the menu and small interaction cues. Reduced motion turns off the transitions.
+Forum carries the inscription, titles and wordmark. Albert Sans at weight 475 carries the reading text and controls. Both are local Latin subsets. The only moving parts are the menu and small interaction cues. Reduced motion turns off the transitions.
 
-## WCAG contrasts
+The colour update preserves the eleven pages, written content, photography, crops, type sizes, spacing and the 21st.dev Big Wordmark footer. The stone contact area leads into a charcoal footer. A detail section directly before the contact area stays on porcelain to separate it from the contact links.
 
-| Pair | Ratio |
-|---|---:|
-| Plum #30162D / Porcelain #FFF9FE | 15.83∶1 |
-| Mulberry #812448 / Porcelain #FFF9FE | 8.88∶1 |
-| Plum #30162D / Pink glass #F6E6ED | 13.66∶1 |
-| Mulberry #812448 / Pink glass #F6E6ED | 7.66∶1 |
-| Plum #30162D / Blush #FFADC1 | 9.39∶1 |
-| Mulberry #812448 / Blush #FFADC1 | 5.26∶1 |
+| Colour | Token value | Role |
+|---|---|---|
+| Warm porcelain | #FAF8F5 | Page, scrolled header and light text |
+| Soft stone | #EFECE6 | Menu drawer, alternate detail panels and Talk to us |
+| Charcoal | #1E242B | Main text, product and inspiration bands, footer, buttons, browser theme and fades |
+| Warm brass | #9A7448 | Fine lines, link underlines, focus outlines and phone rims |
+| Dark brass | #856038 | Links, current menu entry and button hover |
+| Light brass | #C9A675 | Footer labels, links and small marks on charcoal |
+| Neutral rule | #D8D2C8 | FAQ dividers and presentation shading |
 
-The fading footer inscription repeats the adjacent brand name and is decorative. For text against photographs, see the local reports in `qa/reports/hero-contrast.md` and `qa/reports/hero-brightness.md`.
+The top fade still ends at 80px with its intermediate stop at 54px. The lower fade starts at the copy area and reaches the intermediate stop at 76px. Both retain the original 68% and 92% opacities. The image between them is unfiltered. The share card, device frames and presentation sheets use the same palette. The packaged site defines these colours in `:root` in `site.css`.
+
+## WCAG contrast · 12 Dec 2026
+
+Ratios use linearised sRGB relative luminance. Every informative pair meets 4.5∶1, including large text.
+
+| Foreground | Background | Ratio | Use |
+|---|---|---:|---|
+| Charcoal #1E242B | Porcelain #FAF8F5 | 14.76∶1 | Body, headings, process text, scrolled navigation, FAQ, skip link and ideas link |
+| Charcoal #1E242B | Stone #EFECE6 | 13.27∶1 | Drawer, detail bands, Talk to us, phone, Maps and reviews |
+| Dark brass #856038 | Porcelain #FAF8F5 | 5.31∶1 | Story and directions links, FAQ hover |
+| Dark brass #856038 | Stone #EFECE6 | 4.78∶1 | Active drawer item and detail links |
+| Porcelain #FAF8F5 | Charcoal #1E242B | 14.76∶1 | Dark sections, button text and floating icon, footer name, links and address, dark slide titles and share preview |
+| Porcelain #FAF8F5 | Dark brass #856038 | 5.31∶1 | WhatsApp button and floating icon on hover |
+| Light brass #C9A675 | Charcoal #1E242B | 6.85∶1 | Scope link, range hover, footer labels, favicon and share location |
+| Charcoal #1E242B | Neutral rule #D8D2C8 | 10.41∶1 | Darkest base stop in the light slide gradient before the device shadow |
+
+The large fading footer inscription is decorative and hidden from assistive technology. The full brand name appears directly above it in opaque porcelain. The header wordmark uses charcoal on porcelain after the hero.
+
+The hero name, subtitle, story link, menu and wordmark use porcelain over the photograph. The local reports in `qa/reports/hero-contrast.md` and `qa/reports/hero-brightness.md` record contrast at each viewport and compare pixels outside both fades.
+
+The brass accent #9A7448 is reserved for lines, rims and focus outlines. It measures 3.99∶1 on porcelain, 3.59∶1 on stone, 3.70∶1 on charcoal. Neutral rules are decorative. Neither line colour carries text.
+
+### Porcelain on photography
+
+Each minimum is taken independently across the seven widths.
+
+| Element | Samples | Lowest P95 | Lowest at brightest pixel |
+|---|---:|---:|---:|
+| Header name and monogram | 77 | 5.781∶1 | 5.137∶1 |
+| Menu | 77 | 5.876∶1 | 5.137∶1 |
+| Title | 77 | 5.788∶1 | 5.062∶1 |
+| Home trade name | 7 | 7.264∶1 | 6.710∶1 |
+| Subtitle | 77 | 7.896∶1 | 7.276∶1 |
+| Story link | 7 | 9.940∶1 | 9.517∶1 |
+
+### Slide titles
+
+These minimum ratios include the phone shadow. Each sample covers the entire title rectangle before the lettering is drawn.
+
+- Charcoal on stone gradient measures at least 9.57∶1.
+- Porcelain on charcoal measures at least 14.76∶1.
 
 # VERIFIED FACTS — Sama Qurthba Electrical & Sanitary Ware (sama-qurthba)
 

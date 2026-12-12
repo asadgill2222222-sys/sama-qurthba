@@ -1,5 +1,6 @@
 import path from 'node:path';
-import { writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
 import { dependency } from './dependencies.mjs';
 import { inspectContrast } from './contrast-render.mjs';
 const { chromium } = (await dependency('playwright-core')).default;
@@ -44,15 +45,14 @@ function inspectLayout() {
   return errors;
 }
 
-async function inspectReferences({file, pages, liveOrigin}) {
+async function inspectReferences({file, pages, liveOrigin, preview}) {
   const errors = [];
   const urls = new Set();
   const missing = file === '404.html';
   const canonical = liveOrigin + '/' + (file === 'index.html' ? '' : file);
-  const preview = liveOrigin + '/images/whatsapp-preview.jpg';
   const description = document.querySelector('meta[name="description"]')?.content;
   const metadata = {
-    'theme-color':getComputedStyle(document.documentElement).getPropertyValue('--plum').trim(),
+    'theme-color':getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(),
     'og:type':'website', 'og:site_name':'Sama Qurthba Electrical & Sanitary Ware',
     'og:title':document.title, 'og:description':description, 'og:url':canonical, 'og:locale':'en_AE',
     'og:image':preview, 'og:image:width':'1200', 'og:image:height':'630',
@@ -228,8 +228,12 @@ async function inspectDetails(page, report, servicePage) {
 
 try {
   const liveOrigin = await inspectDiscovery();
+  const previewPath = 'images/whatsapp-preview.jpg';
+  const jpeg = await readFile(new URL('../' + previewPath, import.meta.url));
+  const preview = liveOrigin + '/' + previewPath + '?v=' + createHash('sha256').update(jpeg).digest('hex').slice(0, 8);
   browser = await chromium.launch({timeout:90000,executablePath,args:['--no-sandbox']});
   for (const file of files) {
+    const references = {file, pages, liveOrigin, preview};
     const route = '/' + file;
     const missing = file === '404.html';
     const servicePage = file.startsWith('services/');
@@ -246,12 +250,12 @@ try {
       (await page.evaluate(inspectLoading, missing)).forEach(report);
       (await page.evaluate(inspectLayout)).forEach(report);
       (await page.evaluate(inspectContrast)).forEach(report);
-      if (width === widths[0]) (await page.evaluate(inspectReferences, {file, pages, liveOrigin})).forEach(report);
+      if (width === widths[0]) (await page.evaluate(inspectReferences, references)).forEach(report);
       if (missing) {
         const nested = await page.goto(origin + '/services/unknown/missing.html');
         if (nested.status() !== 404) report('Expected a nested 404');
         (await page.evaluate(inspectLoading, true)).forEach(report);
-        (await page.evaluate(inspectReferences, {file, pages, liveOrigin})).forEach(report);
+        (await page.evaluate(inspectReferences, references)).forEach(report);
         (await page.evaluate(inspectLayout)).forEach(report);
         (await page.evaluate(inspectContrast)).forEach(report);
       }

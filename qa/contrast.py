@@ -5,7 +5,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 stylesheet = (root / 'site.css').read_text()
 palette = re.search(r':root\s*\{([^}]+)', stylesheet)[1]
-tokens = dict(re.findall(r'--([a-z]+):\s*(#[0-9a-fA-F]{6})', palette))
+tokens = dict(re.findall(r'--([a-z-]+):\s*(#[0-9a-fA-F]{6})', palette))
 
 
 def lum(color):
@@ -18,11 +18,18 @@ reports = root / 'qa' / 'reports'
 reports.mkdir(parents=True, exist_ok=True)
 rows = ['# Palette contrast', '', '| Foreground | Background | Contrast |', '|---|---|---:|']
 failed = False
-for fg in ('plum', 'berry'):
-    for bg in ('milk', 'petal', 'blush'):
-        ratio = (lum(tokens[bg])+.05) / (lum(tokens[fg])+.05)
-        print(f'{fg} on {bg} {ratio:.2f}∶1')
-        rows.append(f'| {fg} {tokens[fg]} | {bg} {tokens[bg]} | {ratio:.2f}∶1 |')
-        failed |= ratio < 4.5
+pairs = [
+    ('ink', 'porcelain'), ('ink', 'stone'), ('bronze', 'porcelain'), ('bronze', 'stone'),
+    ('porcelain', 'ink'), ('porcelain', 'bronze'), ('light-brass', 'ink'), ('ink', 'rule'),
+    ('brass', 'porcelain'), ('brass', 'stone'), ('brass', 'ink'),
+]
+for fg, bg in pairs:
+    low, high = sorted((lum(tokens[fg]), lum(tokens[bg])))
+    ratio = (high + .05) / (low + .05)
+    # Brass is used only for non-text details such as focus outlines.
+    minimum = 3 if fg == 'brass' else 4.5
+    print(f'{fg} on {bg} {ratio:.2f}∶1')
+    rows.append(f'| {fg} {tokens[fg]} | {bg} {tokens[bg]} | {ratio:.2f}∶1 |')
+    failed |= ratio < minimum
 (reports / 'contrast.md').write_text('\n'.join(rows) + '\n')
 raise SystemExit(int(failed))

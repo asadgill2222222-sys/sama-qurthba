@@ -1,6 +1,6 @@
 # Sama Qurthba Electrical & Sanitary Ware
 
-A static catalogue for the shop in Samnan, Sharjah. The **Reflected Light** redesign pairs plum and blush with Forum headings, Albert Sans body text, full-screen photographs and the Big Wordmark footer.
+A static catalogue for the shop in Samnan, Sharjah. The **Reflected Light** redesign uses a calm palette of warm porcelain and soft stone, with charcoal for text, product sections and the footer. Brass accents mark links, focus outlines and fine details. The site keeps its full-screen photographs, Forum headings, Albert Sans body text and 21st.dev Big Wordmark footer.
 
 The verified shop phone is +971 50 986 3621. **The owner has not confirmed WhatsApp on this number.** Each WhatsApp link uses the shop phone and includes a message about the current page.
 
@@ -32,7 +32,9 @@ To change domains, pass the new origin to `node scripts/set-site-url.mjs`. It re
 
 Each page preloads its responsive WebP cover. Home switches from the portrait to the wide photo when the viewport is at least as wide as it is tall. Other images have reserved dimensions, lazy loading and asynchronous decoding. The pages preload both local WOFF2 fonts, use one stylesheet with `font-display: swap` and defer `site.js`.
 
-The WebP, font and favicon URLs include `?v=2` because the host caches those assets for a year. When replacing a file under the same name, update its version in both the preload and the consuming markup or stylesheet. All link previews use `/images/whatsapp-preview.jpg` at 1200 × 630.
+Vercel caches images, fonts and the favicon for one year. Unchanged WebP and WOFF2 files keep `?v=2`. The favicon and 1200 × 630 WhatsApp preview use the first eight hex digits of each file’s SHA-256 hash as the `v` parameter. When replacing an asset, update every reference, including preloads, responsive image candidates, CSS and the 404 page.
+
+Open Graph and Twitter use the same absolute URL for `/images/whatsapp-preview.jpg`, including its version. Canonical links and `og:url` remain free of query parameters.
 
 ## Local checks
 
