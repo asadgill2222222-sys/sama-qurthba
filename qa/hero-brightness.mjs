@@ -3,7 +3,7 @@ import {spawnSync} from 'node:child_process';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
-import {root, serve, pages, executablePath} from './server.mjs';
+import {reports, serve, pages, executablePath} from './server.mjs';
 
 const temp = await mkdtemp(path.join(tmpdir(),'sama-qurthba-photo-'));
 const {server, origin} = await serve();
@@ -11,7 +11,7 @@ const rows = [];
 let browser;
 try {
   browser = await chromium.launch({timeout:1800000,executablePath, args:['--no-sandbox']});
-  for (const route of pages.filter(Boolean)) for (const width of [360,390,430,768,1280,1440,1920]) {
+  for (const route of pages) for (const width of [360,390,430,768,1280,1440,1920]) {
     const page = await browser.newPage({viewport:{width,height:({768:1024,1280:800,1440:900,1920:1080})[width] || 844}, reducedMotion:'reduce'});
     await page.goto(origin+'/'+route);
     const clip = await page.evaluate(async () => {
@@ -45,6 +45,6 @@ print(a,b,abs(a-b)/b*100)
 } finally {await browser?.close();server.close();await rm(temp,{recursive:true,force:true});}
 const worst=rows.reduce((a,b)=>a[6]>b[6]?a:b);
 const summary='Maximum mean luminance difference '+worst[6].toFixed(3)+'% ('+worst[0]+', '+worst[1]+'px).';
-await writeFile(path.join(root, 'hero-brightness.md'),['# Hero brightness','',summary,'','Full-width band from header bottom to copy top, excluding the navbar and lower copy gradient. Linear sRGB relative luminance. Reference uses the same decoded photo and crop with the two scrims disabled. Hero, picture and image computed styles verified at opacity 1, filter none and normal blending.','','| Page | Width | Start y | End y (exclusive) | Render | Reference | Difference % |','|---|---:|---:|---:|---:|---:|---:|',...rows.map(r=>'| '+r.map((v,i)=>i>=4?v.toFixed(5):v).join(' | ')+' |'),''].join('\n'));
+await writeFile(path.join(reports, 'hero-brightness.md'),['# Hero brightness','',summary,'','Full-width band from header bottom to copy top, excluding the navbar and lower copy gradient. Linear sRGB relative luminance. Reference uses the same decoded photo and crop with the two scrims disabled. Hero, picture and image computed styles verified at opacity 1, filter none and normal blending.','','| Page | Width | Start y | End y (exclusive) | Render | Reference | Difference % |','|---|---:|---:|---:|---:|---:|---:|',...rows.map(r=>'| '+r.map((v,i)=>i>=4?v.toFixed(5):v).join(' | ')+' |'),''].join('\n'));
 console.log(summary);
-if(worst[6]>2) process.exitCode=1;
+if(worst[6]>0) process.exitCode=1;

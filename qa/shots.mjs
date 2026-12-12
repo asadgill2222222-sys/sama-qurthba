@@ -2,12 +2,13 @@ import { dependency } from './dependencies.mjs';
 import path from 'node:path';
 import { mkdir } from 'node:fs/promises';
 const { chromium } = (await dependency('playwright-core')).default;
-import { root, pages, serve, mobile, executablePath, artifactName } from './server.mjs';
+import { reports, pages, serve, mobile, executablePath, artifactName } from './server.mjs';
 
 const routes = process.argv.slice(2);
-const targets = routes.length ? routes : pages.filter(Boolean);
-if (targets.some(route => !pages.includes(route))) throw Error('Unknown screenshot route');
-const out = path.join(root,'screenshots');
+const available = [...pages, '404.html'];
+const targets = routes.length ? routes : available;
+if (targets.some(route => !available.includes(route))) throw Error('Unknown screenshot route');
+const out = path.join(reports,'screenshots');
 await mkdir(out,{recursive:true});
 const {server,origin}=await serve();
 let browser;
@@ -29,7 +30,7 @@ try {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
     const base=path.join(out,artifactName(file)+'-'+width);
-    await page.screenshot({path:base+'-fold.png',animations:'disabled'});
+    await page.screenshot({path:base+'-fold.png',scale:'css',animations:'disabled'});
     if(file==='index.html' && width===390) {
       await page.getByRole('button',{name:'Open menu'}).click();
       await page.getByRole('dialog').waitFor({state:'visible'});

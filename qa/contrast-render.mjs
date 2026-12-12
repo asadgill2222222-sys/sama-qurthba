@@ -14,7 +14,7 @@ export function inspectContrast() {
     const label = node.textContent.trim();
     if (!label || el.closest('script,style,svg') || !el.checkVisibility({visibilityProperty:true})) continue;
     // Photo-backed text is measured pixel by pixel in hero-contrast.mjs.
-    if (el.closest('.hero,header:not(.past-hero)')) continue;
+    if (el.closest('.hero:has(img),header:not(.past-hero,.solid)')) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     const boxes = [...range.getClientRects()].filter(r => r.width && r.height);

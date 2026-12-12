@@ -3,7 +3,6 @@ const menuOpener = document.querySelector('.toggle');
 const indexLinks = [...indexDialog.querySelectorAll('nav a')];
 const dismiss = indexDialog.querySelector('button');
 
-indexLinks.forEach((link, index) => link.style.setProperty('--i', index));
 menuOpener.addEventListener('click', () => {
   indexDialog.showModal();
   menuOpener.setAttribute('aria-expanded', 'true');
@@ -40,17 +39,13 @@ const trackVisibility = new IntersectionObserver(() => {
 trackVisibility.observe(cover);
 trackVisibility.observe(contactAction);
 
-const coverImage = cover.querySelector('[data-wide-alt]');
+const coverImage = cover.querySelector(".photo-hero-mobile img");
 if (coverImage) {
-  const wide = matchMedia('(min-width: 800px)');
+  const mobileAlt = coverImage.alt;
+  const wide = matchMedia('(min-aspect-ratio: 1/1)');
   const describeCover = () => {
-    coverImage.alt = wide.matches ? coverImage.dataset.wideAlt : coverImage.dataset.mobileAlt;
+    coverImage.alt = wide.matches ? "A basin, wall light and shower in a tiled bathroom." : mobileAlt;
   };
   describeCover();
   wide.addEventListener('change', describeCover);
 }
-
-const wireRun = new IntersectionObserver(entries => {
-  for (const entry of entries) entry.target.classList.toggle('current', entry.isIntersecting);
-}, {threshold: 0.24});
-document.querySelectorAll('.step').forEach(step => wireRun.observe(step));

@@ -1,16 +1,16 @@
 import path from 'node:path';
 import {mkdir, writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
-import {root, serve, pages, executablePath, artifactName} from './server.mjs';
+import {reports, serve, pages, executablePath, artifactName} from './server.mjs';
 
-const screenshots = path.join(root, 'screenshots');
+const screenshots = path.join(reports,'hero-screenshots');
 await mkdir(screenshots, {recursive:true});
 const {server, origin} = await serve();
 const results = [];
 let browser;
 try {
   browser = await chromium.launch({timeout:1800000,executablePath, args:['--no-sandbox']});
-  for (const route of pages.filter(Boolean)) {
+  for (const route of pages) {
     for (const width of [360,390,430,768,1280,1440,1920]) {
       const height = width === 768 ? 1024 : width === 1280 ? 800 : width === 1440 ? 900 : width === 1920 ? 1080 : 844;
       const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'});
@@ -20,7 +20,7 @@ try {
         await document.querySelector('.hero img').decode();
       });
       if ([390,768,1280].includes(width)) await page.screenshot({path:path.join(screenshots, artifactName(route)+'-'+width+'-fold.png')});
-      const elements = await page.evaluate(() => [...document.querySelectorAll('.hero h1,.hero p,.hero a,header .word,header button')].map(el => {
+      const elements = await page.evaluate(() => [...document.querySelectorAll('.hero h1,.hero h1 span,.hero p,.hero a,header .word,header button')].map(el => {
         const r = el.getBoundingClientRect();
         if (r.top<0 || r.left<0 || r.right>innerWidth+0.01 || r.bottom>innerHeight+0.01) throw Error('Text outside viewport');
         return {label:el.matches('.word')?'Wordmark':el.tagName.toLowerCase(), rgb:getComputedStyle(el).color.match(/[\d.]+/g).map(Number),x:Math.floor(r.x),y:Math.floor(r.y),w:Math.ceil(r.right)-Math.floor(r.x),h:Math.ceil(r.bottom)-Math.floor(r.y)};
@@ -57,6 +57,6 @@ results.sort((a,b)=>a.ratio-b.ratio);
 const first=results[0];
 const worstPeak=results.reduce((a,b)=>a.peak<b.peak?a:b);
 const summary='Lowest P95 contrast '+first.ratio.toFixed(2)+':1 on '+first.route+' at '+first.width+'×'+first.height+' ('+first.label+'). Lowest peak '+worstPeak.peak.toFixed(3)+':1 on '+worstPeak.route+' at '+worstPeak.width+'×'+worstPeak.height+' ('+worstPeak.label+').';
-await writeFile(path.join(root, 'hero-contrast.md'),['# Rendered hero contrast','',summary,'','Opaque bisque foreground over the sampled browser screenshot. P95 uses the 95th percentile of pixel luminance across the full element rectangle. Peak uses its brightest single pixel.','','| Page | Viewport | Element | P95 luminance | P95 ratio | Peak ratio |','|---|---|---|---:|---:|---:|',...results.map(r=>'| '+[r.route,r.width+'×'+r.height,r.label,r.bg.toFixed(5),r.ratio.toFixed(3),r.peak.toFixed(3)].join(' | ')+' |'),''].join('\n'));
+await writeFile(path.join(reports, 'hero-contrast.md'),['# Rendered hero contrast','',summary,'','Opaque porcelain foreground over the sampled browser screenshot. P95 uses the 95th percentile of pixel luminance across the full element rectangle. Peak uses its brightest single pixel.','','| Page | Viewport | Element | P95 luminance | P95 ratio | Peak ratio |','|---|---|---|---:|---:|---:|',...results.map(r=>'| '+[r.route,r.width+'×'+r.height,r.label,r.bg.toFixed(5),r.ratio.toFixed(3),r.peak.toFixed(3)].join(' | ')+' |'),''].join('\n'));
 console.log(summary);
 if(results.some(r=>r.ratio<4.5 || r.peak<4.5)) process.exitCode=1;

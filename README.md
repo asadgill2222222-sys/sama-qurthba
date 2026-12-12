@@ -1,37 +1,48 @@
 # Sama Qurthba Electrical & Sanitary Ware
 
-Static catalogue for an electrical supply shop selling sanitaryware, bathroom equipment and water heaters on Al Wasit Street beside Emirates Islamic Bank in Samnan, Sharjah.
+A static catalogue for the shop in Samnan, Sharjah. The **Reflected Light** redesign pairs plum and blush with Forum headings, Albert Sans body text, full-screen photographs and the Big Wordmark footer.
 
-## Pages
+The verified shop phone is +971 50 986 3621. **The owner has not confirmed WhatsApp on this number.** Each WhatsApp link uses the shop phone and includes a message about the current page.
 
-- `about.html`
-- `bathroom-lighting-ideas.html`
-- `choosing-well.html`
-- `contact.html`
-- `faq.html`
-- `how-it-works.html`
-- `index.html`
-- `services/electrical-supplies.html`
-- `services/sanitaryware-bathrooms.html`
-- `services/water-heaters.html`
-- `services.html`
+## Public pages
+
+| Page | File |
+| --- | --- |
+| Home (`/`) | `index.html` |
+| Services | `services.html` |
+| Electrical supplies | `services/electrical-supplies.html` |
+| Sanitaryware & bathrooms | `services/sanitaryware-bathrooms.html` |
+| Water heaters | `services/water-heaters.html` |
+| How it works | `how-it-works.html` |
+| Choosing well | `choosing-well.html` |
+| Bathroom & lighting ideas | `bathroom-lighting-ideas.html` |
+| About | `about.html` |
+| FAQ & booking | `faq.html` |
+| Contact | `contact.html` |
 
 ## Vercel deployment
 
-Select the Other framework preset. Serve the repository root (`.`) with empty install and build commands. Missing URLs use `404.html`.
+The production origin is `https://sama-qurthba.vercel.app`. Select the **Other** preset and serve the static files from the repository root (`.`). Leave the install and build commands empty. Keep the `.html` extensions on inner pages.
 
-The configured origin is `https://sama-qurthba.vercel.app`. To update the page metadata, sitemap, crawler instructions and this README before redeploying, run:
+The sitemap lists the 11 canonical URLs above. Missing URLs at any depth use `404.html`, which has root-relative navigation and assets, carries `noindex` and stays out of the sitemap.
 
-```sh
-node scripts/set-site-url.mjs https://real-domain
-```
+To change domains, pass the new origin to `node scripts/set-site-url.mjs`. It reads the canonical in `index.html` and updates the canonical and social tags, sitemap, robots file and this README. Running it with the current origin leaves the files unchanged.
 
-## Mobile loading and checks
+## Loading and previews
 
-Photographs use responsive WebP candidates with srcset, sizes, width and height. Each hero has a matching high-priority responsive preload and fetchpriority="high". Below the hero, images load lazily with asynchronous decoding. Both above-the-fold typefaces are preloaded from self-hosted WOFF2 files with font-display: swap. The pages share one stylesheet and defer site.js.
+Each page preloads its responsive WebP cover. Home switches from the portrait to the wide photo when the viewport is at least as wide as it is tall. Other images have reserved dimensions, lazy loading and asynchronous decoding. The pages preload both local WOFF2 fonts, use one stylesheet with `font-display: swap` and defer `site.js`.
 
-Run `node qa/check.mjs`, `node qa/sloplint.mjs` and `node qa/lh.mjs` from the repository root with the shared dependencies and Chrome available. Each mobile Lighthouse report records Performance and cumulative layout shift.
+The WebP, font and favicon URLs include `?v=2` because the host caches those assets for a year. When replacing a file under the same name, update its version in both the preload and the consuming markup or stylesheet. All link previews use `/images/whatsapp-preview.jpg` at 1200 × 630.
 
-## Contact and imagery
+## Local checks
 
-The owner still needs to confirm the WhatsApp number 050 986 3621. The Google rating could not be read live. No star rating is shown. The closing section links to “Read our reviews on Google”. Images labelled “Style inspiration” illustrate ideas and do not depict the client's work.
+Run these commands from the repository root with Chrome and the Hallmark skill installed. The QA scripts resolve `playwright-core`, `puppeteer-core`, `lighthouse` and `chrome-launcher` from `qa/node_modules`. Set `CHROME_PATH` if Chrome is installed elsewhere.
+
+- `node qa/server.mjs` prints a local preview URL.
+- `node qa/check.mjs` checks all 11 pages and the 404 at 360, 390 and 430 px, including layout, text size, tap targets, links, keyboard controls, contrast, metadata and asset loading.
+- `node qa/sloplint.mjs` runs the static and rendered Hallmark checks on all 12 documents.
+- `node qa/lh.mjs` measures mobile Lighthouse scores and layout shift for the 11 public pages.
+- `node qa/shots.mjs` captures the mobile and desktop pages.
+- `python3 qa/contrast.py` checks palette contrast. Run `node qa/hero-contrast.mjs` for contrast over photographs and `node qa/hero-brightness.mjs` for image brightness. The brightness check needs Python with Pillow and NumPy.
+
+Reports and screenshots stay in the ignored `qa/reports/` and `.hallmark/shots/` directories.
